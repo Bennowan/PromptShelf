@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptShelf</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="logo">▦</span><div><strong>PromptShelf</strong><small>lokale Prompt-Bibliothek</small></div></div>
+    <button class="btn primary block" id="btn-new">+ Neuer Prompt</button>
+    <nav class="nav" aria-label="Sammlungen">
+      <button class="nav-item active" data-collection="all">Alle Prompts <span class="count" id="count-all">0</span></button>
+      <button class="nav-item" data-collection="favorites">★ Favoriten <span class="count" id="count-fav">0</span></button>
+      <p class="nav-label">Sammlungen</p>
+      <div id="collection-list"></div>
+      <button class="nav-item subtle" id="btn-collection">+ Sammlung anlegen</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="stats" id="stats"></div>
+      <button class="btn ghost block" id="btn-theme">🌙 Hell / Dunkel</button>
+      <p class="hint">Offline · Daten bleiben lokal in <code>model_sessions/</code></p>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="btn-menu" aria-label="Menü">☰</button>
+      <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Prompt, Tag, Modell … suchen  (Strg+K)" autocomplete="off"><button class="icon-btn" id="btn-clear-search" hidden>✕</button></div>
+      <select id="sort" aria-label="Sortierung"><option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option><option value="title">Titel A–Z</option></select>
+      <button class="btn" id="btn-import">Import</button>
+      <button class="btn" id="btn-export-all">Export</button>
+      <input type="file" id="file-import" accept=".json,application/json" hidden>
+    </header>
+    <div id="tag-cloud"></div>
+    <div class="toolbar"><h1 id="view-title">Alle Prompts</h1><span id="result-count" class="muted"></span></div>
+    <section id="grid" class="grid"></section>
+    <div id="empty" class="empty" hidden>
+      <div class="empty-icon">▦</div><h2>Hier ist noch nichts</h2><p id="empty-text">Lege deinen ersten Prompt an oder importiere eine JSON-Datei.</p><button class="btn primary" id="btn-empty-new">+ Neuer Prompt</button>
+    </div>
+  </main>
+</div>
+
+<dialog id="editor">
+  <form method="dialog" id="editor-form">
+    <div class="dialog-head"><h2 id="editor-title">Neuer Prompt</h2><button type="button" class="icon-btn" data-close>✕</button></div>
+    <input type="hidden" id="f-collection">
+    <input type="hidden" id="f-filename">
+    <label>Titel<input id="f-title" maxlength="120" placeholder="z. B. Cyberpunk-Street, Nacht"></label>
+    <div class="row">
+      <label class="grow">Sammlung<select id="f-model"></select></label>
+      <label class="check"><input type="checkbox" id="f-favorite"> ★ Favorit</label>
+    </div>
+    <label>Positiver Prompt<textarea id="f-positive" rows="4" required placeholder="masterpiece, …"></textarea></label>
+    <label>Negativer Prompt<textarea id="f-negative" rows="3" placeholder="blurry, lowres …"></textarea></label>
+    <label>Notizen<textarea id="f-notes" rows="2" placeholder="Was hat funktioniert? …"></textarea></label>
+    <label>Tags <span class="muted">(Enter oder Komma zum Hinzufügen)</span>
+      <div class="tag-input" id="tag-input"><div id="tag-chips" class="chips"></div><input id="f-tags" placeholder="Tag …"></div>
+    </label>
+    <fieldset><legend>Parameter</legend>
+      <div class="grid-form">
+        <label>Steps<input id="f-steps" type="number" min="1" max="1000" placeholder="20"></label>
+        <label>Sampler<input id="f-sampler" placeholder="Euler a"></label>
+        <label>CFG<input id="f-cfg" type="number" min="0" step="0.1" placeholder="7.0"></label>
+        <label>Seed<input id="f-seed" type="number" placeholder="1234"></label>
+        <label>Größe<input id="f-size" placeholder="512x512"></label>
+        <label>Typ<select id="f-kind"><option value="custom">Allgemein</option><option value="base">Base Model</option><option value="lora">LoRA</option></select></label>
+      </div>
+    </fieldset>
+    <p id="editor-error" class="error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn danger-ghost" id="btn-delete" hidden>Löschen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Abbrechen</button>
+      <button type="submit" class="btn primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm"><form method="dialog"><p id="confirm-text"></p><div class="dialog-actions"><button class="btn" value="cancel">Abbrechen</button><button class="btn danger" id="confirm-yes" value="yes">Ja, löschen</button></div></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
