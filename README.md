@@ -1,31 +1,47 @@
 # PromptShelf
 
-**PromptShelf** helps you efficiently manage your **generated images, prompts, and all associated settings** – clearly arranged, searchable, and modular.
+Lokale Bibliothek für AI-Prompts, Parameter und Notizen — **komplett neu überarbeitet in v2**.
 
-Ideal for users of AI image creation who want to **bring order to unstructured prompt chaos** and keep track of everything within their workflows.
+Keine Anmeldung, kein API-Key, kein Internet nötig. Die Daten bleiben lokal in deinem Repo-Ordner.
 
-### Features
-#### Organization
-- **Automatic folder structure** per model & date
-- **Local storage** of prompts and parameters
+## Starten
 
-#### Extensibility
-- **Integrable plugin system**
-  *(currently, plugins can modify UI element colors, e.g., buttons; future capabilities are not guaranteed)*
+Voraussetzung: Python 3.10+ (keine Third-Party-Abhängigkeiten).
 
-#### Customization
-- **Color editing** directly within the tool (for themes or tags)
+```bash
+python3 main.py
+# öffnet http://127.0.0.1:8765/ im Browser
+```
 
-#### General
-- **No internet access or API key required**
-- **Platform-independent and open source**
+Optionen: `python3 main.py --port 9000 --no-browser`
 
-### Technologies
-**Python · JSON · Modular design · No admin rights required**
+## Was ist neu in v2
 
-### Note
-This project may receive updates or new features over time, but this is **not guaranteed**. Development depends on **personal motivation and interest**. The software is **experimental** and intended for users who want to efficiently manage and organize their AI-generated prompts and associated content.
+- **Neues Design:** Hell-/Dunkelmodus, responsive (Desktop + Handy), Karten-Ansicht, Tag-Filter, Statistiken
+- **Suche über alles:** Titel, Prompt, Notizen, Tags, Modell — plus Sortierung
+- **Favoriten, Duplizieren, Kopieren** (positiv + negativ), Import/Export als JSON
+- **Editor mit Tag-Chips** statt Freitext, Parameter (Steps, Sampler, CFG, Seed, Größe) werden endlich korrekt gespeichert
+- **Sammlungen anlegen** ohne externen Modellordner; Modellordner-Scan bleibt optional
+- **Kompatibel zu v1:** Bestehende `model_sessions/*.json` (auch mit `positive_prompt`) und `tags.json` werden weiterhin gelesen.
 
-Currently, the plugin system allows **modifying the colors of UI elements**, such as buttons. Additional plugin features may be added in the future, but they are **not guaranteed**.
+## Datenformat
 
-**Compatibility note:** PromptShelf is **engine-agnostic** and **not tailored to any specific image-generation engine** like Stable Diffusion or Flux. As a result, some fields may be missing or not fully customizable for certain engines.
+```text
+model_sessions/<Sammlung>/<Zeitstempel>.json
+tags.json
+config.json        # lokal, wird nicht eingecheckt
+```
+
+## Entwicklung
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## Architektur
+
+- `promptshelf/store.py` — Datenlogik (CRUD, Suche, Tags, Import/Export)
+- `promptshelf/server.py` — HTTP-API + Statics (nur Standardbibliothek)
+- `promptshelf/static/` — UI (HTML/CSS/JS, keine CDN, offline)
+
+> v1 war eine PyQt5-Anwendung mit 800 Zeilen in einer Datei. Der kaputte Farb-Plugin-Mechanismus wurde durch eingebaute Themes ersetzt.
